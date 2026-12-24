@@ -255,6 +255,11 @@ void programCopyAtoB(Program &p)
         p.p[P_B0 + i] = p.p[i];
 }
 
+bool unisonWasWider(bool unison, int uniVoices, bool arp, int stereo)
+{
+    return unison && uniVoices > 1 && !arp && stereo < UNI_OLD_STEREO;
+}
+
 void programInit(Program &p)
 {
     fillParams();

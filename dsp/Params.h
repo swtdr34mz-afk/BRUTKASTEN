@@ -154,6 +154,9 @@ struct Program {
     int8_t chord[CHORD_N];
 };
 void programInit(Program &p);                        /* the INIT PATCH (B = A) */
+/* up to 2.6 unison played from the keys was at least this wide, whatever STEREO said: older sounds get it on the knob */
+constexpr int UNI_OLD_STEREO = 76;
+bool unisonWasWider(bool unison, int uniVoices, bool arp, int stereo);
 void programCopyAtoB(Program &p);
 int chordCount(const Program &p);
 

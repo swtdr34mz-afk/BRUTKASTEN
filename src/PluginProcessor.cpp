@@ -222,7 +222,7 @@ static bool isShape(int i)
 void BrkProcessor::programToXml(const Program &p, juce::XmlElement &x)
 {
     x.setAttribute("name", juce::String(p.name));
-    x.setAttribute("version", 2);
+    x.setAttribute("version", 3);
     for (int i = 0; i < NPARAM; i++)
         x.setAttribute(PARAMS[i].id, (int)p.p[i]);
     juce::MemoryBlock mb(&p.seq, sizeof p.seq);
@@ -243,6 +243,10 @@ bool BrkProcessor::programFromXml(const juce::XmlElement &x, Program &p)
     for (int i = 0; i < NMORPH; i++)   /* (a program without a B side: B is its A) */
         if (!x.hasAttribute(PARAMS[P_B0 + i].id))
             p.p[P_B0 + i] = p.p[i];
+    if (x.getIntAttribute("version", 1) < 3)   /* (unison was never narrower than STEREO 76: the same width) */
+        for (int s : {(int)P_STEREO, (int)P_B0 + P_STEREO})
+            if (unisonWasWider(p.p[P_UNISON] != 0, p.p[P_UNI_VOICES], p.p[P_ARP_ON] != 0, p.p[s]))
+                p.p[s] = UNI_OLD_STEREO;
     juce::MemoryBlock mb;
     if (mb.fromBase64Encoding(x.getStringAttribute("seq")) && mb.getSize() == sizeof p.seq)
         std::memcpy(&p.seq, mb.getData(), sizeof p.seq);
@@ -566,7 +570,7 @@ void BrkProcessor::getStateInformation(juce::MemoryBlock &destData)
     state.setProperty("uiScaleSet", uiScaleSet.load(), nullptr);
     state.setProperty("uiView", uiView.load(), nullptr);
     state.setProperty("mpe", mpeOn.load(), nullptr);
-    state.setProperty("shapeDir", 2, nullptr);   /* (SAW > TRI the right way round) */
+    state.setProperty("shapeDir", 3, nullptr);   /* (2: SAW > TRI the right way round, 3: STEREO alone sets the unison's width) */
     midiLearn.save(state, *this);
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     auto *pg = xml->createNewChildElement("BRKPROGRAM");
@@ -593,6 +597,18 @@ void BrkProcessor::setStateInformation(const void *data, int sizeInBytes)
                 if (c.isValid() && c.hasProperty("value"))
                     c.setProperty("value", 127.0 - (double)c.getProperty("value"), nullptr);
             }
+    if ((int)state.getProperty("shapeDir", 1) < 3) {   /* (a project from before: its unison as wide as it was) */
+        auto val = [&state](int i) {
+            auto c = state.getChildWithProperty("id", juce::String(PARAMS[i].id));
+            return c.isValid() && c.hasProperty("value") ? juce::roundToInt((double)c.getProperty("value")) : PARAMS[i].def;
+        };
+        for (int s : {(int)P_STEREO, (int)P_B0 + P_STEREO})
+            if (unisonWasWider(val(P_UNISON) != 0, val(P_UNI_VOICES), val(P_ARP_ON) != 0, val(s))) {
+                auto c = state.getChildWithProperty("id", juce::String(PARAMS[s].id));
+                if (c.isValid())
+                    c.setProperty("value", (double)UNI_OLD_STEREO, nullptr);
+            }
+    }
     program = juce::jlimit(0, juce::jmax(0, programCount() - 1), (int)state.getProperty("program", 0));
     if (state.hasProperty("programName")) {   /* (a preset added or removed keeps the right one) */
         const auto want = state.getProperty("programName").toString();
