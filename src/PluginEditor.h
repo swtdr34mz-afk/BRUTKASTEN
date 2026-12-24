@@ -18,7 +18,7 @@ class StudioView;
 class BrkPanel : public juce::Component, private juce::Timer
 {
 public:
-    static constexpr int W = 1610, H = 872;   /* (the PolyBrute 12's parts as the photo shows them, its pixels the units; Tom's layout) */
+    static constexpr int W = 1610, H = 872;   /* (the PolyBrute 12's parts as the photo shows them, its pixels the units; swtdr34mz's layout) */
     explicit BrkPanel(BrkProcessor &);
     ~BrkPanel() override;
     void paint(juce::Graphics &) override;

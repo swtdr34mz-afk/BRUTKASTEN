@@ -1677,7 +1677,7 @@ constexpr Fld FIELDS[] = {
 };
 constexpr float LIP = 846;                      /* the walnut lip along the front */
 constexpr float BAND = 552;                     /* the blue band under the fields (in the photo's places): the ribbon, STUDIO, PHONE */
-/* the layout (Tom's drawing): on top the sound as on the original (POLYPHONY to LFO 3, a little air between its parts), the
+/* the layout (swtdr34mz's drawing): on top the sound as on the original (POLYPHONY to LFO 3, a little air between its parts), the
    master knobs in a column on the right; under it EFFECTS, MOTION REC with SEQ / ARP, the display over the matrix, MORPHEE
    upright in the corner; the ribbon, STUDIO, PHONE along the front. Parts are placed where the photo has them, then
    moved by their part's offset (0-5 the top row's parts, 6 EFFECTS, 7 MOTION REC, 8 SEQ / ARP, 9 the display); the
