@@ -10,6 +10,7 @@
 #include <functional>
 #include <thread>
 #include <vector>
+#include "../../common/SwtdPicture.h"
 
 namespace rvart {
 namespace {
@@ -1347,7 +1348,6 @@ void moogDot(juce::Graphics &g, juce::Rectangle<float> r, int kind, float ang, i
 } // namespace rvart
 
 #include "BinaryData.h"
-#include "../../common/SwtdPicture.h"
 namespace rvart {
 /* BRUTKASTEN's knobs: pre-rendered sprites (tools/knobsprites.c, KONSEQUENT 73's way): the small Moog knob, the big one on
  * its flared skirt, the chicken head at each of its six steps. Glossy black phenolic, spun aluminium cap, the lamp up
