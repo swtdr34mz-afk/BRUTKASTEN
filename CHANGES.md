@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- MPE: the slide (CC 74) no longer shuts the filter on controllers that start it at 0 (like the Osmose). New MPE SLIDE menu: UP ONLY (new default), AROUND KNOB (the old way, kept by older projects) or OFF, plus its depth. <!-- no-announce -->
 
 ## 2.7
 - The delay's echoes stay as loud in mono as in stereo: left and right now come at the same time, the width cancels out in mono.
