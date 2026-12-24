@@ -672,6 +672,7 @@ void moogKnob(Graphics &g, Rectangle<float> cap, float ang, int seed, bool big)
 /* ---- the rendered switches and keys (tools/partsprites.c): each sprite is its cap plus 4 units all round */
 #include "BinaryData.h"
 #include <map>
+#include "../common/SwtdPicture.h"
 namespace pony
 {
 namespace
@@ -716,7 +717,7 @@ bool drawPart(Graphics &g, const juce::String &name, Rectangle<float> cap, Colou
     if (it == partSrc->end()) {
         int sz = 0;
         const char *d = BinaryData::getNamedResource((name + "_png").toRawUTF8(), sz);
-        Image im = d ? juce::ImageFileFormat::loadFrom(d, (size_t)sz) : Image();
+        Image im = d ? swtd::soft(juce::ImageFileFormat::loadFrom(d, (size_t)sz)) : Image();
         if (im.isValid() && !tint.isTransparent())
             im = tinted(im, tint);
         it = partSrc->emplace(full, im).first;
