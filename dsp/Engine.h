@@ -33,6 +33,23 @@ enum {
     SM_PW1, SM_PW2, SM_METAL, SM_FM, SM_SUB, SM_FFM2, SM_FFMN, NSM
 };
 
+/* the program as it sounds: a knob on its way (swtd::Glide) is between two steps. (Program's own p: whole numbers) */
+struct Live : Program {
+    float p[NPARAM];
+    Live &operator=(const Program &o)
+    {
+        static_cast<Program &>(*this) = o;
+        for (int i = 0; i < NPARAM; i++)
+            p[i] = o.p[i];
+        return *this;
+    }
+    void set(int i, float v)
+    {
+        p[i] = v;
+        Program::p[i] = (int16_t)(v < 0.0f ? v - 0.5f : v + 0.5f);
+    }
+};
+
 class Engine
 {
 public:
@@ -45,7 +62,7 @@ public:
     void prepare(double sampleRate);
     void setProgram(const Program &p);
     const Program &program() const { return prog; }
-    void setParam(int p, int v);
+    void setParam(int p, float v);
     void setVoices(int n);                       /* 12 or 24 */
     void setQuality(int q) { quality = q ? 1 : 0; }   /* 1 HIGH: 4x; 0 ECO: 2x */
     void setTune(int coarse, int fineCents) { tuneSemis = (float)coarse + (float)fineCents * 0.01f; }
@@ -150,8 +167,8 @@ private:
         float lastO2 = 0.0f;
     };
 
-    Program prog;
-    const int16_t *P = eff;
+    Live prog;
+    const float *P = eff;
     Voice V[MAXV];
     int nVoices = 12, quality = 1;
     float sr = 44100.0f, tuneSemis = 0.0f;
@@ -207,7 +224,7 @@ private:
     int vcmAmt = -1;
     ObFx fxMod, fxDly, fxRev;
     /* MORPH: the program as it sounds this chunk (A and B blended); P points here */
-    int16_t eff[NPARAM] = {};
+    float eff[NPARAM] = {};
     float morphNow = -1.0f;
     /* the LFOs (for all the voices), the matrix's sums of the sources that are the same for every voice */
     float lPh[3] = {}, lSh[3] = {}, lSm[3] = {}, lOut[3] = {}, l2Fade = 1.0f, rndG = 0.0f;

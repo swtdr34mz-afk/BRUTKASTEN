@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- Turning a knob or automating it is smooth now: levels, effects and modulation amounts no longer move in small steps <!-- no-announce -->
 
 ## 2.7
 - The delay's echoes stay as loud in mono as in stereo: left and right now come at the same time, the width cancels out in mono.
