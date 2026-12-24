@@ -77,7 +77,7 @@ std::vector<Def> defs()
           {P_S_CUT, 470}, {P_S_RES, 46}, {P_S_BRUTE, 36}, {P_S_ENV, 100}, {P_L_CUT, 690}, {P_L_RES, 49}, {P_L_DISTO, 46},
           {P_FE_ATT, 0}, {P_FE_DEC, 49}, {P_FE_SUS, 20}, {P_FE_REL, 27}, {P_FE_VEL, 80},
           {P_AE_ATT, 0}, {P_AE_DEC, 57}, {P_AE_SUS, 110}, {P_AE_REL, 17}, {P_AE_VEL, 40},
-          {P_UNISON, 1}, {P_UNI_VOICES, 2}, {P_VINTAGE, 25}, {P_PGM_VOL, 100}, {P_STEREO, UNI_OLD_STEREO}, {P_GLIDE, 1}, {P_GLIDE_RATE, 30},
+          {P_UNISON, 1}, {P_UNI_VOICES, 2}, {P_VINTAGE, 25}, {P_PGM_VOL, 100}, {P_STEREO, 20}, {P_GLIDE, 1}, {P_GLIDE_RATE, 30},
           {P_GLIDE_MODE, GM_TIME_A},
           {P_MAT_S + 0, MS_WHEELX}, {P_MAT_D + 0, MD_MORPH}, {P_MAT_A + 0, 63},
           {P_MAT_S + 1, MS_VELO}, {P_MAT_D + 1, MD_BRUTE}, {P_MAT_A + 1, 16},

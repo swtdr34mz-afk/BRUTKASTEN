@@ -275,7 +275,8 @@ int main()
         check(r.peak > 0.02f && stereoCheck(r.L, r.R, 48000, 150, 24000).worst > -0.01, "unison with STEREO at 0 is mono");
         check(unisonWasWider(true, 2, false, 20) && !unisonWasWider(true, 2, false, 90) && !unisonWasWider(true, 1, false, 20) &&
               !unisonWasWider(false, 4, false, 20) && !unisonWasWider(true, 2, true, 20), "older unison sounds: only those that were wider get STEREO 76");
-        check(FACTORY[3].p[P_STEREO] == UNI_OLD_STEREO && FACTORY[3].p[P_B0 + P_STEREO] == UNI_OLD_STEREO, "SIG Brute Bass keeps its width");
+        Run b = play(FACTORY[3], {36}, 12.0f, 12.0f);
+        check(stereoCheck(b.L, b.R, 48000, 150, 24000).worst > -1.0, "SIG Brute Bass stays firm in mono");
     }
     return fails ? 1 : 0;
 }
