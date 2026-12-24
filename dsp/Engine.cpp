@@ -109,7 +109,7 @@ inline float lfoRateHz(float v) { return 0.02f * std::exp2(v * (13.3f / 127.0f))
 /* ------------------------------------------------------------------- setup --- */
 Engine::Engine()
 {
-    programInit(prog);
+    { Program p; programInit(p); prog = p; };
     tab = blepTables();
     uint32_t s = 0x51F15EEDu;
     for (int i = 0; i < MAXV; i++) {
@@ -169,12 +169,12 @@ void Engine::setProgram(const Program &p)
     rec = false;
     seqTrans = 0;
 }
-void Engine::setParam(int p, int v)
+void Engine::setParam(int p, float v)
 {
     if (p < 0 || p >= NPARAM)
         return;
-    int old = prog.p[p];
-    prog.p[p] = (int16_t)clampf((float)v, (float)PARAMS[p].lo, (float)PARAMS[p].hi);
+    const float old = prog.p[p];
+    prog.set(p, clampf(v, (float)PARAMS[p].lo, (float)PARAMS[p].hi));
     morphNow = -1.0f;
     if (p == P_UNISON && old != prog.p[p])
         allOff();
@@ -807,9 +807,9 @@ void Engine::clockChunk()
     float dt = (float)CH / sr;
     bpmCur = hostSync ? (float)hostBpm : (float)P[P_BPM];
     pos += (double)(dt * bpmCur / 60.0f);
-    float spb = DIV_SPB[P[P_DIVIDE]];
+    float spb = DIV_SPB[(int)P[P_DIVIDE]];
     double x = pos * spb;
-    if (DIV_SWING[P[P_DIVIDE]]) {                /* swing: of each pair of steps the first two thirds of the time */
+    if (DIV_SWING[(int)P[P_DIVIDE]]) {                /* swing: of each pair of steps the first two thirds of the time */
         double pr = x * 0.5, base = std::floor(pr), f = pr - base;
         x = base * 2.0 + (f < 2.0 / 3.0 ? f * 1.5 : 1.0 + (f - 2.0 / 3.0) * 3.0);
     }
@@ -996,7 +996,7 @@ static inline bool srcPerVoice(int s)
    sounds made from both sides - numbers blended, switches and lists turning over in the middle */
 void Engine::morphChunk()
 {
-    const int16_t *A = prog.p;
+    const float *A = prog.p;
     float m = (float)A[P_MORPH] / 127.0f;
     for (int i = 0; i < NMAT; i++)
         if (A[P_MAT_D + i] == MD_MORPH && A[P_MAT_S + i] != MS_OFF && !srcPerVoice(A[P_MAT_S + i]))
@@ -1011,9 +1011,9 @@ void Engine::morphChunk()
         const int a = A[i], b = A[P_B0 + i];
         const Kind k = PARAMS[i].kind;
         if (k == K_CHOICE || k == K_ONOFF)
-            eff[i] = (int16_t)(m < 0.5f ? a : b);
+            eff[i] = m < 0.5f ? a : b;
         else
-            eff[i] = (int16_t)std::lround((float)a + (float)(b - a) * m);
+            eff[i] = (float)a + (float)(b - a) * m;
     }
     for (int i = NMORPH; i < NPARAM; i++)
         eff[i] = A[i];
@@ -1046,7 +1046,7 @@ void Engine::envChunk(Env &e, int ei, const Voice &v, float *tgt, float *k, int 
         *mode = 1;
         return;
     }
-    const int16_t *Q = P + (ei == 0 ? P_FE_ATT : ei == 1 ? P_AE_ATT : P_ME_ATT);   /* attack, decay, sustain, release */
+    const float *Q = P + (ei == 0 ? P_FE_ATT : ei == 1 ? P_AE_ATT : P_ME_ATT);   /* attack, decay, sustain, release */
     float sus = (float)Q[2] / 127.0f;
     if (e.st == ES_ATT && e.v >= 1.0f)
         e.st = ES_DEC;
@@ -1492,7 +1492,7 @@ void Engine::chunk()
         }
         /* the WHEEL's own jobs (MATRIX: it is a matrix row instead) */
         const float wh = ctl[1];
-        switch (P[P_WHEEL_MODE]) {
+        switch ((int)P[P_WHEEL_MODE]) {
         case WH_CUTOFF: gMod[MD_M_CUT] += wh * 0.8f; break;
         case WH_VIBRATO: gMod[MD_PITCH] += lOut[0] * wh * 0.02f; break;
         case WH_LFO1AMP: lOut[0] *= wh; break;
