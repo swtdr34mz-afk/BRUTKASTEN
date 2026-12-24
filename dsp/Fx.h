@@ -192,6 +192,7 @@ public:
                 p = 0.0f;
             fb[c] = 0.0f;
         }
+        wHp = OnePole();
         rotHorn = rotDrum = 0.0f;
         tail = 0.0f;
     }
@@ -275,6 +276,7 @@ public:
                 p = flushDn(p);
             fb[c] = flushDn(fb[c]);
         }
+        wHp.s = flushDn(wHp.s);
     }
 
 private:
@@ -286,7 +288,7 @@ private:
     float dDip = 1.0f;
     float dTime = 0.3f;                                   /* the delay's time, gliding (seconds: a tape's bend) */
     DLine dl[2], md[2];
-    OnePole lp[2][3], hp[2][2];
+    OnePole lp[2][3], hp[2][2], wHp;
     Svf svf[2];
     float ap[2][6] = {}, fb[2] = {};
     float ph1 = 0, ph2 = 0, ph3 = 0, rotHorn = 0, rotDrum = 0, hornSpeed = 0.8f, drumSpeed = 0.7f, ringPh = 0;
@@ -443,14 +445,17 @@ private:
         if (type == TK_BBD) {                               /* dark and darker with time, its clock wobbling */
             float wb = lfo(ph1, 0.55f) * 0.0022f + lfo(ph2, 4.7f) * 0.0004f;
             float fc = clampf(8200.0f - dTime * 5200.0f, 1700.0f, 8200.0f), k = opK(fc, sr);
+            float e = 0.0f;
             for (int c = 0; c < 2; c++) {
-                float y = dl[c].read(D * (c ? 1.013f : 1.0f) * (1.0f + wb));
+                float y = dl[c].read(D * (1.0f + wb));      /* (both sides at the same time: a late right side combs in mono) */
                 y = lp[c][0].lp(lp[c][1].lp(y, k), k);
                 float in = c ? x1 : x0;
                 dl[c].push(softT((in + y * fbk) * 0.85f) * 1.12f + 2e-6f * rndF(seed));
                 y *= 0.85f;
+                e += y;
                 (c ? yr : yl) = in * d + y * w;
             }
+            echoWidth(0.5f * e, w, yl, yr);
             return;
         }
         /* tape: wow (slow, wandering) and flutter (fast), each repeat duller and thinner, saturating in its loop */
@@ -463,14 +468,28 @@ private:
         float wv = lfo(ph1, hard ? 0.45f : 0.6f) * (hard ? 0.0042f : 0.0028f) + lfo(ph2, 6.3f) * 0.00055f + wow * 0.0006f;
         float klp = opK(hard ? 3800.0f : 6200.0f, sr), khp = opK(hard ? 120.0f : 75.0f, sr);
         float drive = hard ? 2.6f : 1.35f;
+        float e = 0.0f;
         for (int c = 0; c < 2; c++) {
-            float y = dl[c].read(D * (c ? 1.006f : 1.0f) * (1.0f + wv));
+            float y = dl[c].read(D * (1.0f + wv));
             y = hp[c][0].hp(lp[c][0].lp(y, klp), khp);
             float in = c ? x1 : x0;
             float s = softT((in + y * fbk) * drive) / drive * (hard ? 1.25f : 1.08f);   /* (the loop's small-signal gain at one) */
             dl[c].push(s + 4e-6f * rndF(seed));
+            e += y;
             (c ? yr : yl) = in * d + y * w;
         }
+        echoWidth(0.5f * e, w, yl, yr);
+    }
+
+    /* the BBD's and the tape's width: the echo's middle 9 ms late, without its lows, added left and taken off right -
+     * L + R stays exactly as without it, so nothing is lost in mono. Outside the loop: it doesn't add up.
+     * (9 ms and 700 Hz: single notes lean less to one side than with less of either) */
+    inline void echoWidth(float mid, float w, float &yl, float &yr)
+    {
+        md[0].push(mid);
+        const float sd = 0.6f * w * wHp.hp(md[0].read(0.009f * sr), opK(700.0f, sr));
+        yl += sd;
+        yr -= sd;
     }
 
     /* a Leslie: the horn (above 800 Hz) and the drum (below) turning, each speeding up and slowing down at its own

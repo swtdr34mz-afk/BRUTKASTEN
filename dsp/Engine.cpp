@@ -1157,10 +1157,8 @@ void Engine::voiceChunk(Voice &v, float *Lo, float *Ro)
     float pgm = P[P_PGM_VOL] <= 0 ? 0.0f : VOICE_GAIN * std::pow((float)P[P_PGM_VOL] * 0.01f, 1.3f);
     if ((v.key == K_UNI || (v.key >= K_ARP && P[P_UNISON])) && uniN > 1)
         pgm *= 1.0f / std::sqrt((float)uniN);
-    /* STEREO: every other voice the other way, the matrix's pan on top */
+    /* STEREO: every other voice the other way, the matrix's pan on top (unison too: at 0 it is mono) */
     float spr = (float)P[P_STEREO] / 127.0f;
-    if (v.key == K_UNI && uniN > 1)
-        spr = maxf(spr, 0.6f);
     float pan = clampf(v.spread * spr + M[MD_PAN], -1.0f, 1.0f), th = (pan + 1.0f) * (0.25f * PI);
     auto u01 = [](float x) { return clampf(x, 0.0f, 1.0f); };
     auto route = [](int16_t r, float &toS, float &toL) {   /* 0: Steiner only, 64: both, 127: Ladder only */

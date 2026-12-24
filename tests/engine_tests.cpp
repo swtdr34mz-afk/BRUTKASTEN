@@ -5,6 +5,7 @@
  * under -3 dBFS, nothing sounds out of silence (no DC from the distortion). */
 #include "Engine.h"
 #include "Presets.h"
+#include "stereo_check.h"
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -244,6 +245,38 @@ int main()
             check(high(z) > 4.0f * high(a), "BRUTE / DISTO add overtones");
             check(z.finite && z.peak < 0.72f, "BRUTE / DISTO at full: finite, under -3 dBFS");
         }
+    }
+    {   /* the BBD's and the tape's echoes: left and right at the same time (a late right side combs in mono), still wide */
+        for (int type : {(int)TK_BBD, (int)TK_TAPE1, (int)TK_TAPE2}) {
+            Effect fx;
+            fx.prepare(48000.0f);
+            std::vector<float> L(96000), R(96000);
+            uint32_t s = 1;
+            for (int i = 24000; i < 26400; i++)      /* 50 ms of noise, once the time has settled */
+                L[i] = R[i] = 0.3f * rndF(s);
+            for (int i = 0; i < 96000; i += 16) {
+                fx.set(true, type, 64.0f, 127.0f, 80.0f, false, 120.0f, 0.0f);
+                fx.process(&L[i], &R[i], 16);
+            }
+            const double late = rightLateMs(L, R, 48000, 26400, 60000);
+            const StereoCheck c = stereoCheck(L, R, 48000, 0, 26400);
+            std::printf("      echoes: right %.2f ms late, correlation %.2f\n", late, c.corr);
+            check(std::fabs(late) < 0.05 && c.corr > 0.5 && c.corr < 0.97, "the echoes: both sides at once, wide, whole in mono");
+        }
+    }
+    {   /* STEREO alone sets the unison's width: at 0 left and right are the same */
+        Program p = FACTORY[3];
+        for (int i : {(int)P_STEREO, (int)P_VCM, (int)P_FINISH}) {
+            p.p[i] = 0;
+            if (i < P_MORPH_END)
+                p.p[P_B0 + i] = 0;
+        }
+        Run r = play(p, {36}, 6.0f, 6.0f);
+        check(r.peak > 0.02f && stereoCheck(r.L, r.R, 48000, 150, 24000).worst > -0.01, "unison with STEREO at 0 is mono");
+        check(unisonWasWider(true, 2, false, 20) && !unisonWasWider(true, 2, false, 90) && !unisonWasWider(true, 1, false, 20) &&
+              !unisonWasWider(false, 4, false, 20) && !unisonWasWider(true, 2, true, 20), "older unison sounds: only those that were wider get STEREO 76");
+        Run b = play(FACTORY[3], {36}, 12.0f, 12.0f);
+        check(stereoCheck(b.L, b.R, 48000, 150, 24000).worst > -1.0, "SIG Brute Bass stays firm in mono");
     }
     return fails ? 1 : 0;
 }

@@ -33,3 +33,9 @@ CPU (Cloud-Kern): 24 Stimmen HIGH ~70 %, ECO ~41 % eines Kerns.
 - Neue Parameter: Filter-Level, LFO-Modi, LFO3 Retrig/Single/xLFO1, Delay-/Reverb-Typ, FX Insert/Bypass, Wheel-/Morphee-Modus, Octave, Arp Gate; Matrix 12 Quellen x 32 Ziele (32 Slots).
 - Ohne Funktion (nur Optik wie das Original): Sequencer, MOTION REC, Metro, Swing, Rec; Timbrality kennt Single/Split (kein Layer).
 - Klang nach Jonathans DEEP-SCAN-Aufnahme (18.12., 735 Schritte) eingerechnet: Ladder-Cutoff 16 Hz–24 kHz, Resonanz-Kurve + Selbstoszillation, DISTO-Pegel, Decay/Release x1.8 (tests/calib.cpp + Vergleichsskripte). `hold` entfernt -> Release 1.0. Homepage-PR #205 (Karte, Bild, Manual) als Entwurf, nach dem kompletten Release auf ready + mergen. Icon-Farbe: swtd-common PR #77.
+
+## Stand 24.12.2026: Stereo und Mono (Branch `stereo-mono-fest`, PR #20)
+- Echo (`dsp/Fx.h`, BBD und Tape): beide Seiten gleichzeitig, Breite über `echoWidth()` (0,6 / 9 ms / 700 Hz), hebt sich in Mono auf.
+- Unison: keine Mindestbreite mehr; ältere Unison-Sounds bekommen beim Laden STEREO 76 (Programm-Version 3, `shapeDir` 3).
+- Echo und Unison angehört und freigegeben (24.12.2026); SIG Brute Bass steht auf STEREO 20.
+- Danach dasselbe Echo in OBERBUERGERMEISTER, F1VE, TREEGONE, REEVES, HARTERMIST.

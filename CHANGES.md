@@ -1,6 +1,9 @@
 # Changes
 
 ## Unreleased
+- The delay's echoes stay as loud in mono as in stereo: left and right now come at the same time, the width cancels out in mono.
+- STEREO works in unison over its whole way: at 0 it is mono. Unison sounds you saved keep their width (the knob then stands at 76).
+- SIG Brute Bass: tighter in the middle, so the low end stays firm in mono.
 
 ## 2.6
 - Windows: the open window needs less CPU while knobs move, by automation or MIDI. It looks the same as before. <!-- no-announce -->
