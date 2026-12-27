@@ -37,7 +37,7 @@ class Card : public juce::Component
         juce::String plugin, title;            /* the state file's key; the name on the card */
         juce::StringArray signature;           /* the three SIGNATURE sounds' names */
         juce::Colour glow{0xff22e3ff};         /* the plugin's one light colour */
-        juce::String discord{"https://discord.gg/38wPnGZb7"};
+        juce::String discord{"https://discord.gg/QEp8KqBcdG"};
     };
     explicit Card(Info i) : info(std::move(i))
     {
